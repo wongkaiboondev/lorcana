@@ -1,0 +1,1192 @@
+---
+// This component will be interactive on the client side
+---
+
+<div class="card-viewer">
+  <div class="main-content">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="https://www.disneylorcana.com/_nuxt/logo-br-2x.Sweb4xgr.png" alt="Disney Lorcana" class="lorcana-logo" />
+      </div>
+
+      <button id="filterToggle" class="filter-toggle">
+        <svg class="filter-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+        </svg>
+        <span class="toggle-text">Filters</span>
+        <span class="toggle-arrow">&#9662;</span>
+      </button>
+
+      <div id="filterContent" class="filter-content">
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Search by card name..." />
+        </div>
+
+        <div class="filter-section">
+        <div class="filter-group">
+          <label>Color</label>
+          <div id="colorFilter" class="checkbox-filter"></div>
+        </div>
+
+        <div class="filter-group">
+          <label>Type</label>
+          <select id="typeFilter">
+            <option value="">All Types</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Rarity</label>
+          <select id="rarityFilter">
+            <option value="">All Rarities</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Set</label>
+          <select id="setFilter">
+            <option value="">All Sets</option>
+          </select>
+        </div>
+      </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div id="cardsContainer">
+        <div class="loading">Loading cards...</div>
+      </div>
+    </main>
+  </div>
+
+  <div id="cardModal" class="modal">
+    <div class="modal-content">
+      <img id="modalCardImage" class="modal-image" src="" alt="" />
+    </div>
+  </div>
+</div>
+
+<button id="darkModeToggle" class="dark-mode-toggle" title="Toggle dark mode">
+  <span class="sun-icon">&#9728;</span>
+  <span class="moon-icon">&#9790;</span>
+</button>
+
+<style is:global>
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  @media (max-width: 968px) {
+    html, body {
+      overflow: auto;
+    }
+  }
+
+  .card-viewer {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-logo {
+    text-align: center;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #4c1d95 100%);
+    padding: 12px;
+    border-radius: 8px;
+  }
+
+  .lorcana-logo {
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    display: block;
+    margin: 0 auto;
+  }
+
+  .dark-mode-toggle {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 999;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  }
+
+  .dark-mode-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.5);
+  }
+
+  .dark-mode-toggle:active {
+    transform: scale(0.95);
+  }
+
+  .sun-icon, .moon-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .sun-icon {
+    display: none;
+    color: #fbbf24;
+  }
+
+  .moon-icon {
+    display: block;
+    color: #ffffff;
+  }
+
+  html.dark .sun-icon {
+    display: block;
+  }
+
+  html.dark .moon-icon {
+    display: none;
+  }
+
+  html.dark .dark-mode-toggle {
+    background: linear-gradient(135deg, #475569 0%, #334155 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  html.dark .dark-mode-toggle:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .filter-toggle {
+    display: none;
+    width: 100%;
+    padding: 12px 16px;
+    background: white;
+    color: #1e3a8a;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 12px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.08);
+  }
+
+  .filter-toggle:hover {
+    background: #f0f9ff;
+    border-color: #93c5fd;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12);
+  }
+
+  .filter-toggle:active {
+    transform: scale(0.98);
+  }
+
+  .filter-icon {
+    color: #3b82f6;
+  }
+
+  .toggle-arrow {
+    margin-left: auto;
+    font-size: 12px;
+    color: #6b7280;
+    transition: transform 0.2s ease;
+  }
+
+  .filter-toggle.collapsed .toggle-arrow {
+    transform: rotate(-90deg);
+  }
+
+  .filter-content {
+    display: block;
+  }
+
+  .filter-content.hidden {
+    display: none;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 8px 4px;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-radius: 8px;
+    border: 1px solid #93c5fd;
+  }
+
+  .stat-item:nth-child(1) {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #93c5fd;
+  }
+
+  .stat-item:nth-child(2) {
+    background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+    border-color: #a78bfa;
+  }
+
+  .stat-item:nth-child(3) {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border-color: #60a5fa;
+  }
+
+  .stat-value {
+    font-size: 1.4em;
+    font-weight: 700;
+    line-height: 1;
+    color: #1e3a8a;
+  }
+
+  .stat-label {
+    font-size: 0.65em;
+    margin-top: 3px;
+    font-weight: 600;
+    color: #4b5563;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  .sidebar {
+    width: 220px;
+    background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    border-right: 1px solid #e5e7eb;
+    padding: 14px;
+    overflow-y: auto;
+    box-shadow: 4px 0 20px rgba(30, 58, 138, 0.1);
+    flex-shrink: 0;
+  }
+
+  .content {
+    flex: 1;
+    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+    overflow-y: auto;
+    padding: 20px;
+  }
+
+  /* Hide scrollbar but keep scrolling */
+  .content {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+  }
+
+  .content::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Opera */
+  }
+
+  .sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .sidebar::-webkit-scrollbar-track {
+    background: #f0f9ff;
+  }
+
+  .sidebar::-webkit-scrollbar-thumb {
+    background: #93c5fd;
+    border-radius: 4px;
+  }
+
+  .sidebar::-webkit-scrollbar-thumb:hover {
+    background: #60a5fa;
+  }
+
+  .filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .search-bar {
+    margin-bottom: 14px;
+  }
+
+  .search-bar input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background: white;
+  }
+
+  .search-bar input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .filter-group label {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #1e3a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .filter-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    font-weight: 500;
+  }
+
+  .filter-group select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+  }
+
+  .filter-group select:hover {
+    border-color: #93c5fd;
+  }
+
+  .checkbox-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+
+  .checkbox-item input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    width: 0;
+    height: 0;
+  }
+
+  .checkbox-item label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #e0e4e9;
+    transition: all 0.2s ease;
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .checkbox-item:hover label {
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .checkbox-item input[type="checkbox"]:checked + label {
+    border-color: #2d3748;
+    border-width: 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  .checkbox-item input[type="checkbox"]:checked + label::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Lorcana Ink Color Styles */
+  .color-amber {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  }
+
+  .color-amethyst {
+    background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+  }
+
+  .color-emerald {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+
+  .color-ruby {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  }
+
+  .color-sapphire {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  }
+
+  .color-steel {
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    background: transparent;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .card:hover {
+    transform: translateY(-5px) scale(1.02);
+  }
+
+  .card-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.5 / 3.5;
+    object-fit: cover;
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+  }
+
+  .card-image[data-src] {
+    background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 50%, #e0e7ff 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .card:hover .card-image {
+    box-shadow: 0 12px 32px rgba(59, 130, 246, 0.3), 0 0 0 3px #3b82f6;
+    border-color: #3b82f6;
+  }
+
+  .badge {
+    padding: 5px 12px;
+    border-radius: 16px;
+    font-size: 0.7em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-color {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .badge-type {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+  }
+
+  .badge-rarity {
+    background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+    color: white;
+  }
+
+  .badge-cost {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 100px 50px;
+    font-size: 1.3em;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+
+  .no-results {
+    text-align: center;
+    padding: 100px 50px;
+    color: #6b7280;
+    font-size: 1.2em;
+    font-weight: 500;
+  }
+
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    overflow: auto;
+  }
+
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 50px auto;
+    max-width: 500px;
+    padding: 0 20px;
+    animation: zoomIn 0.3s ease-out;
+  }
+
+  @keyframes zoomIn {
+    from {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .modal-image {
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Dark Mode Styles */
+  html.dark body {
+    background: #0f172a;
+  }
+
+  html.dark .sidebar {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+  }
+
+  html.dark .sidebar-header {
+    background: #1e293b;
+  }
+
+  html.dark .content {
+    background: #0f172a;
+  }
+
+  html.dark .filter-toggle {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+
+  html.dark .filter-toggle:hover {
+    background: #334155;
+    border-color: #475569;
+  }
+
+  html.dark .filter-icon {
+    color: #60a5fa;
+  }
+
+  html.dark .toggle-arrow {
+    color: #94a3b8;
+  }
+
+  html.dark .search-bar input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+
+  html.dark .search-bar input::placeholder {
+    color: #64748b;
+  }
+
+  html.dark .search-bar input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+  }
+
+  html.dark .filter-group label {
+    color: #e2e8f0;
+  }
+
+  html.dark .filter-group select {
+    background: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+
+  html.dark .filter-group select:hover {
+    border-color: #475569;
+  }
+
+  html.dark .filter-group select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+  }
+
+  html.dark .checkbox-filter {
+    background: #0f172a;
+    border-color: #334155;
+  }
+
+  html.dark .checkbox-item label {
+    border-color: #475569;
+  }
+
+  html.dark .checkbox-item input[type="checkbox"]:checked + label {
+    border-color: #e2e8f0;
+  }
+
+  html.dark .card-image {
+    background: #1e293b;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  html.dark .card-image[data-src] {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  html.dark .card:hover .card-image {
+    box-shadow: 0 12px 32px rgba(59, 130, 246, 0.4), 0 0 0 3px #3b82f6;
+  }
+
+  html.dark .loading,
+  html.dark .no-results {
+    color: #94a3b8;
+  }
+
+  html.dark .modal {
+    background: rgba(0, 0, 0, 0.9);
+  }
+
+  html.dark .stat-item {
+    background: #1e293b;
+    border-color: #334155;
+  }
+
+  html.dark .stat-item:nth-child(1) {
+    background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%);
+    border-color: #3b82f6;
+  }
+
+  html.dark .stat-item:nth-child(2) {
+    background: linear-gradient(135deg, #3b1e5f 0%, #1e293b 100%);
+    border-color: #8b5cf6;
+  }
+
+  html.dark .stat-item:nth-child(3) {
+    background: linear-gradient(135deg, #1e3a5f 0%, #1e293b 100%);
+    border-color: #60a5fa;
+  }
+
+  html.dark .stat-value {
+    color: #e2e8f0;
+  }
+
+  html.dark .stat-label {
+    color: #94a3b8;
+  }
+
+  html.dark .sidebar::-webkit-scrollbar-track {
+    background: #1e293b;
+  }
+
+  html.dark .sidebar::-webkit-scrollbar-thumb {
+    background: #475569;
+  }
+
+  html.dark .sidebar::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+
+  @media (max-width: 968px) {
+    .card-viewer {
+      height: auto;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      flex-direction: column;
+      height: auto;
+    }
+
+    .sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 16px;
+      overflow-y: visible;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    }
+
+    .sidebar-logo {
+      display: none;
+    }
+
+    .dark-mode-toggle {
+      left: auto !important;
+      right: 20px !important;
+      bottom: 20px !important;
+      z-index: 9999;
+    }
+
+    html.dark .sidebar {
+      background: #1e293b;
+    }
+
+    .filter-toggle {
+      display: flex;
+      margin-bottom: 0;
+    }
+
+    .filter-toggle.expanded {
+      margin-bottom: 12px;
+    }
+
+    .filter-content {
+      display: none;
+    }
+
+    .filter-content.visible {
+      display: block;
+    }
+
+    .content {
+      padding: 16px;
+      height: auto;
+      overflow-y: visible;
+    }
+
+    .cards-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-value {
+      font-size: 1.2em;
+    }
+
+    .stats {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+    }
+
+    .filter-section {
+      gap: 12px;
+    }
+
+    .search-bar {
+      margin-bottom: 12px;
+    }
+
+    .checkbox-item label {
+      width: 32px;
+      height: 32px;
+    }
+
+    .checkbox-item input[type="checkbox"]:checked + label::after {
+      font-size: 14px;
+    }
+
+    .modal-content {
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .sidebar {
+      padding: 12px;
+    }
+
+    .content {
+      padding: 12px;
+    }
+
+    .stat-item {
+      padding: 6px 2px;
+    }
+
+    .stat-value {
+      font-size: 1em;
+    }
+
+    .stat-label {
+      font-size: 0.55em;
+    }
+  }
+</style>
+
+<script is:inline>
+  // Load dark mode preference immediately to prevent flash
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.documentElement.classList.add('dark');
+  }
+</script>
+
+<script>
+  let allCards: any[] = [];
+  let filteredCards: any[] = [];
+
+  async function loadCards() {
+    try {
+      const response = await fetch('/data/lorcana_cards.json');
+      allCards = await response.json();
+      filteredCards = [...allCards];
+
+      updateStats();
+      populateFilters();
+      displayCards(filteredCards);
+    } catch (error) {
+      const container = document.getElementById('cardsContainer');
+      if (container) {
+        container.innerHTML =
+          '<div class="no-results">Error loading cards. Make sure the data file exists.</div>';
+      }
+      console.error('Error loading cards:', error);
+    }
+  }
+
+  function updateStats() {
+    const totalEl = document.getElementById('totalCards');
+    const displayedEl = document.getElementById('displayedCards');
+    const setsEl = document.getElementById('totalSets');
+
+    if (totalEl) totalEl.textContent = allCards.length.toString();
+    if (displayedEl) displayedEl.textContent = filteredCards.length.toString();
+
+    const uniqueSets = new Set(allCards.map((c: any) => c.Set_Name || 'Unknown'));
+    if (setsEl) setsEl.textContent = uniqueSets.size.toString();
+  }
+
+  function populateFilters() {
+    const colors = new Set<string>();
+    const types = new Set<string>();
+    const rarities = new Set<string>();
+    const setsMap = new Map<string, { num: number; name: string }>();
+
+    allCards.forEach((card: any) => {
+      // Split multi-color cards into individual colors
+      if (card.Color) {
+        const individualColors = card.Color.split(',').map((c: string) => c.trim());
+        individualColors.forEach((color: string) => colors.add(color));
+      }
+      if (card.Type) types.add(card.Type);
+      if (card.Rarity) rarities.add(card.Rarity);
+      if (card.Set_Name && card.Set_Num !== undefined) {
+        const key = card.Set_Name;
+        if (!setsMap.has(key)) {
+          setsMap.set(key, { num: card.Set_Num, name: card.Set_Name });
+        }
+      }
+    });
+
+    populateColorCheckboxes('colorFilter', Array.from(colors).sort());
+    populateSelect('typeFilter', Array.from(types).sort());
+    populateSelect('rarityFilter', Array.from(rarities).sort());
+    populateSetSelect('setFilter', Array.from(setsMap.values()));
+  }
+
+  function populateSelect(selectId: string, options: string[]) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Display name mapping for better readability
+    const displayNames: Record<string, string> = {
+      'Action - Song': 'Song'
+    };
+
+    options.forEach((option) => {
+      const opt = document.createElement('option');
+      opt.value = option;
+      opt.textContent = displayNames[option] || option;
+      select.appendChild(opt);
+    });
+  }
+
+  function populateSetSelect(selectId: string, sets: { num: number; name: string }[]) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+
+    // Sort by set number
+    const sortedSets = sets.sort((a, b) => a.num - b.num);
+
+    sortedSets.forEach((set) => {
+      const opt = document.createElement('option');
+      opt.value = set.name;
+      opt.textContent = `Set ${set.num}: ${set.name}`;
+      select.appendChild(opt);
+    });
+  }
+
+  function populateColorCheckboxes(containerId: string, colors: string[]) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    // Define color gradients
+    const colorGradients: Record<string, string> = {
+      'amber': 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+      'amethyst': 'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)',
+      'emerald': 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+      'ruby': 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+      'sapphire': 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+      'steel': 'linear-gradient(135deg, #6b7280 0%, #4b5563 100%)'
+    };
+
+    colors.forEach((color) => {
+      const item = document.createElement('div');
+      item.className = 'checkbox-item';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.id = `color-${color}`;
+      checkbox.value = color;
+      checkbox.className = 'color-checkbox';
+      checkbox.addEventListener('change', filterCards);
+
+      const label = document.createElement('label');
+      label.htmlFor = `color-${color}`;
+      label.title = color; // Tooltip showing color name
+
+      // Apply inline gradient style
+      const gradient = colorGradients[color.toLowerCase()];
+      if (gradient) {
+        label.style.background = gradient;
+      }
+
+      item.appendChild(checkbox);
+      item.appendChild(label);
+      container.appendChild(item);
+    });
+  }
+
+  function displayCards(cards: any[]) {
+    const container = document.getElementById('cardsContainer');
+    if (!container) return;
+
+    if (cards.length === 0) {
+      container.innerHTML = '<div class="no-results">No cards found matching your criteria.</div>';
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid';
+
+    cards.forEach((card) => {
+      const cardEl = createCardElement(card);
+      grid.appendChild(cardEl);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(grid);
+
+    // Setup lazy loading for the new images
+    setupLazyLoading();
+  }
+
+  function createCardElement(card: any) {
+    const cardDiv = document.createElement('div');
+    cardDiv.className = 'card';
+    cardDiv.onclick = () => showCardModal(card);
+
+    const img = document.createElement('img');
+    img.className = 'card-image';
+    img.dataset.src = card.Image || '';
+    img.alt = card.Name || 'Card';
+    img.onerror = function () {
+      (this as HTMLImageElement).src =
+        'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="560"%3E%3Crect fill="%23e0e0e0" width="400" height="560"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" fill="%23999" font-size="16" font-family="Arial"%3ENo Image%3C/text%3E%3C/svg%3E';
+    };
+
+    cardDiv.appendChild(img);
+
+    return cardDiv;
+  }
+
+  // Intersection Observer for lazy loading images
+  let imageObserver: IntersectionObserver | null = null;
+
+  function setupLazyLoading() {
+    if (imageObserver) {
+      imageObserver.disconnect();
+    }
+
+    imageObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const img = entry.target as HTMLImageElement;
+          const src = img.dataset.src;
+          if (src) {
+            img.src = src;
+            img.removeAttribute('data-src');
+          }
+          imageObserver?.unobserve(img);
+        }
+      });
+    }, {
+      rootMargin: '200px 0px', // Load images 200px before they enter viewport
+      threshold: 0.01
+    });
+
+    // Observe all images with data-src
+    document.querySelectorAll('.card-image[data-src]').forEach((img) => {
+      imageObserver?.observe(img);
+    });
+  }
+
+  function showCardModal(card: any) {
+    const modal = document.getElementById('cardModal');
+    const imgEl = document.getElementById('modalCardImage') as HTMLImageElement;
+
+    if (imgEl) {
+      imgEl.src = card.Image || '';
+      imgEl.alt = card.Name || 'Card';
+      imgEl.onerror = function () {
+        (this as HTMLImageElement).src =
+          'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="560"%3E%3Crect fill="%23e0e0e0" width="400" height="560"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" fill="%23999" font-size="20" font-family="Arial"%3ENo Image%3C/text%3E%3C/svg%3E';
+      };
+    }
+
+    if (modal) modal.style.display = 'block';
+  }
+
+  function filterCards() {
+    const searchInput = document.getElementById('searchInput') as HTMLInputElement;
+    const typeFilter = document.getElementById('typeFilter') as HTMLSelectElement;
+    const rarityFilter = document.getElementById('rarityFilter') as HTMLSelectElement;
+    const setFilter = document.getElementById('setFilter') as HTMLSelectElement;
+
+    const searchTerm = searchInput?.value.toLowerCase() || '';
+    const typeValue = typeFilter?.value || '';
+    const rarityValue = rarityFilter?.value || '';
+    const setValue = setFilter?.value || '';
+
+    // Get selected colors from checkboxes
+    const colorCheckboxes = document.querySelectorAll('.color-checkbox:checked') as NodeListOf<HTMLInputElement>;
+    const selectedColors = Array.from(colorCheckboxes).map(cb => cb.value.toLowerCase().trim());
+
+    filteredCards = allCards.filter((card: any) => {
+      const matchesSearch = !searchTerm || (card.Name && card.Name.toLowerCase().includes(searchTerm));
+
+      // Check if card contains ALL of the selected colors
+      let matchesColor = selectedColors.length === 0;
+      if (selectedColors.length > 0) {
+        if (card.Color) {
+          const cardColors = card.Color.split(',').map((c: string) => c.trim().toLowerCase());
+          // Card matches if it contains ALL selected colors
+          matchesColor = selectedColors.every(selected => cardColors.includes(selected));
+        } else {
+          matchesColor = false;
+        }
+      }
+
+      const matchesType = !typeValue || card.Type === typeValue;
+      const matchesRarity = !rarityValue || card.Rarity === rarityValue;
+      const matchesSet = !setValue || card.Set_Name === setValue;
+
+      return matchesSearch && matchesColor && matchesType && matchesRarity && matchesSet;
+    });
+
+    updateStats();
+    displayCards(filteredCards);
+  }
+
+  // Event listeners
+  document.addEventListener('DOMContentLoaded', () => {
+    loadCards();
+
+    const searchInput = document.getElementById('searchInput');
+    const typeFilter = document.getElementById('typeFilter');
+    const rarityFilter = document.getElementById('rarityFilter');
+    const setFilter = document.getElementById('setFilter');
+
+    searchInput?.addEventListener('input', filterCards);
+    typeFilter?.addEventListener('change', filterCards);
+    rarityFilter?.addEventListener('change', filterCards);
+    setFilter?.addEventListener('change', filterCards);
+
+    // Filter toggle for mobile
+    const filterToggle = document.getElementById('filterToggle');
+    const filterContent = document.getElementById('filterContent');
+
+    filterToggle?.addEventListener('click', () => {
+      const isVisible = filterContent?.classList.toggle('visible');
+      filterToggle.classList.toggle('collapsed', !isVisible);
+      filterToggle.classList.toggle('expanded', isVisible);
+    });
+
+    // Dark mode toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    darkModeToggle?.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      localStorage.setItem('darkMode', isDark.toString());
+    });
+
+    // Modal close on backdrop click
+    window.addEventListener('click', (event) => {
+      const modal = document.getElementById('cardModal');
+      if (event.target === modal && modal) {
+        modal.style.display = 'none';
+      }
+    });
+  });
+</script>
