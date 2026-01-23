@@ -1,0 +1,112 @@
+---
+/**
+ * Color filter component with checkbox circles for Lorcana ink colors
+ */
+---
+
+<div class="filter-group">
+  <label id="colorFilterLabel">Color</label>
+  <div id="colorFilter" class="checkbox-filter" role="group" aria-labelledby="colorFilterLabel">
+    <!-- Color checkboxes will be populated by JavaScript -->
+  </div>
+</div>
+
+<style>
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .filter-group label {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .checkbox-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+  }
+
+  :global(html.dark) .checkbox-filter {
+    background: var(--color-background);
+    border-color: var(--color-border);
+  }
+
+  /* Checkbox item styles - will be applied to dynamically created elements */
+  :global(.checkbox-item) {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+
+  :global(.checkbox-item input[type='checkbox']) {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    width: 0;
+    height: 0;
+  }
+
+  :global(.checkbox-item label) {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #e0e4e9;
+    transition: all 0.2s ease;
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  :global(.checkbox-item:hover label) {
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  :global(.checkbox-item input[type='checkbox']:checked + label) {
+    border-color: #2d3748;
+    border-width: 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+
+  :global(.checkbox-item input[type='checkbox']:checked + label::after) {
+    content: '\2713';
+    position: absolute;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  :global(html.dark .checkbox-item label) {
+    border-color: #475569;
+  }
+
+  :global(html.dark .checkbox-item input[type='checkbox']:checked + label) {
+    border-color: #e2e8f0;
+  }
+
+  @media (max-width: 968px) {
+    :global(.checkbox-item label) {
+      width: 32px;
+      height: 32px;
+    }
+
+    :global(.checkbox-item input[type='checkbox']:checked + label::after) {
+      font-size: 14px;
+    }
+  }
+</style>

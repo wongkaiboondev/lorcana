@@ -1,0 +1,128 @@
+---
+/**
+ * Modal component for displaying full card image
+ * Closes on backdrop click or Escape key
+ */
+---
+
+<div
+  id="cardModal"
+  class="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle"
+  aria-hidden="true"
+>
+  <div class="modal-content">
+    <span id="modalTitle" class="visually-hidden">Card Detail View</span>
+    <img id="modalCardImage" class="modal-image" src="" alt="" />
+  </div>
+</div>
+
+<style>
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: var(--z-modal);
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--modal-backdrop);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal.open {
+    display: flex;
+  }
+
+  .modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 500px;
+    padding: 20px;
+    animation: zoomIn 0.3s ease-out;
+  }
+
+  .modal-image {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 968px) {
+    .modal-content {
+      padding: 16px;
+    }
+  }
+</style>
+
+<script>
+  import type { Card } from '../types/card';
+
+  const modal = document.getElementById('cardModal');
+  const modalImage = document.getElementById('modalCardImage') as HTMLImageElement;
+  let previouslyFocusedElement: HTMLElement | null = null;
+
+  // Fallback image SVG
+  const fallbackImage =
+    'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="560"%3E%3Crect fill="%23e0e0e0" width="400" height="560"/%3E%3Ctext x="50%25" y="50%25" text-anchor="middle" fill="%23999" font-size="20" font-family="Arial"%3ENo Image%3C/text%3E%3C/svg%3E';
+
+  export function openModal(card: Card): void {
+    if (!modal || !modalImage) return;
+
+    previouslyFocusedElement = document.activeElement as HTMLElement;
+
+    modalImage.src = card.Image || fallbackImage;
+    modalImage.alt = card.Name || 'Card';
+    modalImage.onerror = () => {
+      modalImage.src = fallbackImage;
+    };
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    modal.focus();
+  }
+
+  function closeModal(): void {
+    if (!modal) return;
+
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+
+    // Return focus to previously focused element
+    previouslyFocusedElement?.focus();
+  }
+
+  // Close on backdrop click
+  modal?.addEventListener('click', (event) => {
+    if (event.target === modal) {
+      closeModal();
+    }
+  });
+
+  // Close on Escape key
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && modal?.classList.contains('open')) {
+      closeModal();
+    }
+  });
+
+  // Expose openModal globally for use by CardGrid
+  (window as Window & { openCardModal?: (card: Card) => void }).openCardModal = openModal;
+</script>

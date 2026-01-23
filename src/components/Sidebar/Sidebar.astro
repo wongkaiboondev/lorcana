@@ -1,0 +1,228 @@
+---
+/**
+ * Sidebar component containing logo, filters, and search
+ */
+import SearchBar from './SearchBar.astro';
+import ColorFilter from './ColorFilter.astro';
+import SelectFilter from './SelectFilter.astro';
+---
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img
+      src="https://www.disneylorcana.com/_nuxt/logo-br-2x.Sweb4xgr.png"
+      alt="Disney Lorcana"
+      class="lorcana-logo"
+    />
+  </div>
+
+  <button
+    id="filterToggle"
+    class="filter-toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="filterContent"
+  >
+    <svg
+      class="filter-icon"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+    </svg>
+    <span class="toggle-text">Filters</span>
+    <span class="toggle-arrow" aria-hidden="true">&#9662;</span>
+  </button>
+
+  <div id="filterContent" class="filter-content">
+    <SearchBar />
+
+    <div class="filter-section">
+      <ColorFilter />
+      <SelectFilter id="typeFilter" label="Type" defaultOption="All Types" />
+      <SelectFilter id="rarityFilter" label="Rarity" defaultOption="All Rarities" />
+      <SelectFilter id="setFilter" label="Set" defaultOption="All Sets" />
+    </div>
+  </div>
+</aside>
+
+<style>
+  .sidebar {
+    width: 220px;
+    background: var(--color-sidebar);
+    border-right: 1px solid var(--color-border);
+    padding: 14px;
+    overflow-y: auto;
+    box-shadow: var(--shadow-sidebar);
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    text-align: center;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #4c1d95 100%);
+    padding: 12px;
+    border-radius: var(--radius-md);
+  }
+
+  .lorcana-logo {
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    display: block;
+    margin: 0 auto;
+  }
+
+  .filter-toggle {
+    display: none;
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-light);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 12px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.08);
+  }
+
+  .filter-toggle:hover {
+    background: var(--color-surface-hover);
+    border-color: var(--color-border-hover);
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12);
+  }
+
+  .filter-toggle:active {
+    transform: scale(0.98);
+  }
+
+  .filter-icon {
+    color: var(--color-primary);
+  }
+
+  .toggle-arrow {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    transition: transform 0.2s ease;
+  }
+
+  .filter-toggle.collapsed .toggle-arrow {
+    transform: rotate(-90deg);
+  }
+
+  .filter-content {
+    display: block;
+  }
+
+  .filter-content.hidden {
+    display: none;
+  }
+
+  .filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Scrollbar */
+  .sidebar::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .sidebar::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .sidebar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--radius-sm);
+  }
+
+  .sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  /* Dark mode */
+  :global(html.dark) .filter-toggle {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+  }
+
+  :global(html.dark) .filter-toggle:hover {
+    background: var(--color-surface-hover);
+    border-color: var(--color-border-light);
+  }
+
+  :global(html.dark) .filter-icon {
+    color: #60a5fa;
+  }
+
+  /* Mobile styles */
+  @media (max-width: 968px) {
+    .sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid var(--color-border);
+      padding: 12px 16px;
+      overflow-y: visible;
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sidebar);
+      background: var(--color-sidebar);
+    }
+
+    .sidebar-logo {
+      display: none;
+    }
+
+    .filter-toggle {
+      display: flex;
+      margin-bottom: 0;
+    }
+
+    .filter-toggle.expanded {
+      margin-bottom: 12px;
+    }
+
+    .filter-content {
+      display: none;
+    }
+
+    .filter-content.visible {
+      display: block;
+    }
+
+    .filter-section {
+      gap: 12px;
+    }
+  }
+</style>
+
+<script>
+  // Filter toggle for mobile
+  const filterToggle = document.getElementById('filterToggle');
+  const filterContent = document.getElementById('filterContent');
+
+  filterToggle?.addEventListener('click', () => {
+    const isExpanded = filterToggle.getAttribute('aria-expanded') === 'true';
+    filterToggle.setAttribute('aria-expanded', (!isExpanded).toString());
+
+    filterContent?.classList.toggle('visible');
+    filterToggle.classList.toggle('collapsed', isExpanded);
+    filterToggle.classList.toggle('expanded', !isExpanded);
+  });
+</script>

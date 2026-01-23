@@ -21,17 +21,12 @@ A modern, fast web interface built with Astro to view and browse your Lorcana ca
 
 ### Installation
 
-1. Navigate to the web directory:
-```bash
-cd web
-```
-
-2. Install dependencies:
+1. Install dependencies:
 ```bash
 npm install
 ```
 
-3. Make sure the card data exists in `public/data/lorcana_cards.json`
+2. Make sure the card data exists in `public/data/lorcana_cards.json`
 
 ### Development
 
@@ -60,18 +55,17 @@ npm run preview
 ## Project Structure
 
 ```
-web/
 ├── src/
 │   ├── pages/
 │   │   └── index.astro          # Main page
 │   ├── components/
 │   │   └── CardViewer.astro     # Card viewer component
 │   └── layouts/
-│       └── Layout.astro          # Base layout
+│       └── Layout.astro         # Base layout
 ├── public/
 │   └── data/
 │       └── lorcana_cards.json   # Card data
-├── astro.config.mjs              # Astro configuration
+├── astro.config.mjs             # Astro configuration
 ├── package.json
 └── tsconfig.json
 ```

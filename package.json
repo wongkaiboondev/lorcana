@@ -5,10 +5,33 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview"
+    "build": "npm run lint:fix && npm run format && astro check && astro build",
+    "preview": "astro preview",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write \"src/**/*.{ts,astro,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,astro,css}\"",
+    "check": "astro check && npm run lint && npm run format:check",
+    "fetch-cards": "npx tsx scripts/fetchCards.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "astro": "^4.16.0"
+    "@astrojs/sitemap": "^3.7.0",
+    "astro": "^5.16.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^25.0.10",
+    "@vitest/coverage-v8": "^3.0.0",
+    "eslint": "^9.39.2",
+    "eslint-plugin-astro": "^1.5.0",
+    "prettier": "^3.8.1",
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.53.1",
+    "vitest": "^3.0.0"
   }
 }

@@ -1,0 +1,71 @@
+---
+/**
+ * Reusable select dropdown filter component
+ */
+interface Props {
+  id: string;
+  label: string;
+  defaultOption: string;
+}
+
+const { id, label, defaultOption } = Astro.props;
+---
+
+<div class="filter-group">
+  <label for={id}>{label}</label>
+  <select id={id} aria-label={`Filter by ${label.toLowerCase()}`}>
+    <option value="">{defaultOption}</option>
+  </select>
+</div>
+
+<style>
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .filter-group label {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--color-text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .filter-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    background: var(--color-surface);
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .filter-group select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+  }
+
+  .filter-group select:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  :global(html.dark) .filter-group select {
+    background: var(--color-background);
+    border-color: var(--color-border);
+  }
+
+  :global(html.dark) .filter-group select:hover {
+    border-color: var(--color-border-light);
+  }
+
+  :global(html.dark) .filter-group select:focus {
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+  }
+</style>

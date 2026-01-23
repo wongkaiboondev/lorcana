@@ -1,51 +1,104 @@
 ---
+/**
+ * Base layout component for all pages
+ */
+import '../styles/global.css';
+
 interface Props {
   title: string;
+  description?: string;
+  image?: string;
 }
 
-const { title } = Astro.props;
+const {
+  title,
+  description = 'Browse and search the complete Disney Lorcana trading card collection. Filter by color, type, rarity, and more.',
+  image = '/og-image.png',
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content="Lorcana Card Collection Viewer" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+
+    <!-- Primary Meta Tags -->
     <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content={canonicalURL} />
+    <meta property="twitter:title" content={title} />
+    <meta property="twitter:description" content={description} />
+    <meta property="twitter:image" content={new URL(image, Astro.site)} />
+
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#1e3a8a" />
   </head>
   <body>
+    <div id="loader" class="loader">
+      <img
+        src="https://www.disneylorcana.com/_nuxt/logo-br-2x.Sweb4xgr.png"
+        alt="Loading Disney Lorcana"
+        class="loader-logo"
+      />
+    </div>
+    <a href="#cardsContainer" class="skip-link">Skip to cards</a>
     <slot />
   </body>
 </html>
 
 <style is:global>
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e3a8a 0%, #4c1d95 100%);
+    transition:
+      opacity 0.4s ease-out,
+      visibility 0.4s ease-out;
   }
 
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
-    padding: 20px;
-    transition: background 0.3s ease;
+  .loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
-  html.dark body {
-    background: #0f172a;
+  .loader-logo {
+    max-width: 560px;
+    width: 80%;
+    height: auto;
+    filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.4));
+    animation: loaderPulse 1.5s ease-in-out infinite;
   }
 
-  :root {
-    --primary: #667eea;
-    --secondary: #764ba2;
-    --text: #333;
-    --text-light: #666;
-    --bg: white;
-    --border: #ddd;
-    --shadow: rgba(0, 0, 0, 0.1);
+  @keyframes loaderPulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
   }
 </style>
